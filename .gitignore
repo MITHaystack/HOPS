@@ -95,4 +95,9 @@ source/cpp_src/Containers/Makefile
 source/cpp_src/MK4Interface/Makefile
 source/cpp_src/Math/Makefile
 source/cpp_src/Utilities/Makefile
+
+#shunt aside 
+shunt/*
+
 # eof
+
