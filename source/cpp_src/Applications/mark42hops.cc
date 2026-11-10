@@ -90,7 +90,20 @@ int main(int argc, char** argv)
             //we need to get a list of all the scan directories and process them one-by-one
             dirInterface.SetCurrentDirectory(exp_dir);
             dirInterface.ReadCurrentDirectory();
-            dirInterface.GetSubDirectoryList(allDirs);
+            std::vector< std::string > candidateDirs;
+            dirInterface.GetSubDirectoryList(candidateDirs);
+            for(std::size_t i = 0; i < candidateDirs.size(); i++)
+            {
+                if(MHO_MK4ScanConverter::DetermineDirectoryType(candidateDirs[i]) == MK4_SCANDIR)
+                {
+                    allDirs.push_back(candidateDirs[i]);
+                }
+                else
+                {
+                    msg_warn("main", "skipping directory: " << candidateDirs[i]
+                                                            << ", it does not appear to be a scan directory." << eom);
+                }
+            }
             msg_status("main", "will process " << allDirs.size() << " scans from experiment directory: " << exp_dir << eom);
 
             //make sure output parent directory exists

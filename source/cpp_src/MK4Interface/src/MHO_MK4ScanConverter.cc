@@ -271,6 +271,12 @@ void MHO_MK4ScanConverter::ProcessScan(const std::string& in_dir, const std::str
     std::string root_file;
     dirInterface.GetRootFile(allFiles, root_file);
 
+    if(root_file == "")
+    {
+        msg_warn("mk4interface", "no root (ovex) file found in directory: " << input_dir << ", skipping." << eom);
+        return;
+    }
+
     MHO_MK4VexInterface vexInter;
     vexInter.OpenVexFile(root_file);
     mho_json ovex;
@@ -296,12 +302,12 @@ void MHO_MK4ScanConverter::ProcessScan(const std::string& in_dir, const std::str
 
         //now construct the mk4id (single char) to 2 char station code map
         mho_json::json_pointer site_pointer("/$SITE");
-        auto sites = ovex.at(site_pointer);
-        if(sites.size() < 1)
+        if(!ovex.contains(site_pointer) || ovex.at(site_pointer).size() < 1)
         {
             msg_error("mk4interface", "root file contains missing or ambiguous $SITE information." << eom);
             std::exit(1);
         }
+        auto sites = ovex.at(site_pointer);
 
         //loop looking for sites which match the mk4 site ids
         for(auto site = sites.begin(); site != sites.end(); site++)
