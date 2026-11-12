@@ -110,6 +110,13 @@ std::string MHO_FringeCommandLineParser::sanitize_directory(std::string dir)
     }
     else
     {
+        //make sure the path actually exists, otherwise skip it
+        if(!MHO_DirectoryInterface::IsFile(dir))
+        {
+            msg_error("fringe", "input path does not exist: " << dir << eom);
+            std::exit(1);
+        }
+
         //this is actually a file (probably the root file)
         //so strip the file and return the directory it is in
         std::size_t dir_end = dir.find_last_of("/");

@@ -235,7 +235,7 @@ def display_point_info(event):
     global x_coord
     global y_coord
     global unique_key_list
-    
+
     if event.inaxes:
         x_click, y_click = event.xdata, event.ydata
         print(f"Clicked at coordinates: x={x_click:.6f}, y={y_click:.6f}")
@@ -250,7 +250,7 @@ def display_point_info(event):
 
 ################################################################################
 def main():
-    
+
     global x_coord
     global y_coord
     global unique_key_list
@@ -300,7 +300,7 @@ def main():
     all_files = dict()
     other_files = dict()
     mode = args.mode
-    
+
     #construct a dictionary which maps to the quantity of interest to lookup key
     item2elem = dict()
     item2elem['snr'] = 'snr'
@@ -318,10 +318,12 @@ def main():
     item2elem['apriori_delay'] = 'adelay'
     item2elem['apriori_rate'] = 'arate'
     item2elem['apriori_accel'] = 'aaccel'
+    #phase quantities
+    phase_elements = ('resid_phas', 'total_phas')
     element_name = "unknown"
     if args.item in item2elem:
         element_name = item2elem[args.item]
-    
+
     #construct dict of files to compare/process
     for x in args.summary_files:
         file_name = os.path.abspath(x)
@@ -354,7 +356,7 @@ def main():
     plt.rc('ytick', labelsize=SMALL_SIZE)    # fontsize of the tick labels
     plt.rc('legend', fontsize=SMALL_SIZE)    # legend fontsize
     plt.rc('figure', titlesize=BIGGER_SIZE)  # fontsize of the figure title
-    
+
 
     all_df = dict()
     #read in the reference file and sort by unique_key
@@ -416,10 +418,10 @@ def main():
         all_df[file_key].drop(drop_idx, inplace=True)
         all_df[file_key].sort_values(by=['unique_key'], inplace=True)
         print("dropping ", dropped_count, " fringes from: ", file_key)
-        
+
     #reduce the data frames to just the minimal set of values we want to plot
     reduced_data = dict()
-    #initialize using the reference data 
+    #initialize using the reference data
     for uk in unique_keys:
         reduced_data[uk] = dict()
         #extract the row where'unique_key' == uk:
@@ -437,8 +439,8 @@ def main():
             reduced_data[uk][reference_key][element_name] = value
             reduced_data[uk][reference_key]['time_tag'] = ttime
             reduced_data[uk][reference_key]['delta'] = 0.0
-    
-    #now extract the other data and figure out the difference 
+
+    #now extract the other data and figure out the difference
     for uk in unique_keys:
         for file_key in all_keys:
             if file_key != reference_key:
@@ -455,11 +457,14 @@ def main():
                     #print("tt = ", ttime)
                     ref_value = reduced_data[uk][reference_key][element_name]
                     delta = value - ref_value
-                    reduced_data[uk][file_key][element_name] = value 
+                    if element_name in phase_elements:
+                        #wrap phase differences into [-180, 180)
+                        delta = (delta + 180.0) % 360.0 - 180.0
+                    reduced_data[uk][file_key][element_name] = value
                     reduced_data[uk][file_key]['time_tag'] = ttime
                     reduced_data[uk][file_key]['delta'] = delta
 
-    
+
     #now go through and make the plots
     if mode == 0: #make a histogram
         for file_key in all_keys:
@@ -488,7 +493,7 @@ def main():
                     ref_list.append(ref_value)
                     other_list.append(other_value)
                     uk_list.append(uk)
-                x_coord = ref_list 
+                x_coord = ref_list
                 y_coord = other_list
                 unique_key_list = uk_list
                 fig = plt.figure(figsize=(8, 6))
@@ -497,7 +502,7 @@ def main():
                 ax1.set_title(element_name + ' for: (' + file_key + ' vs. ' + reference_key +')', fontsize=20)
                 ax1.set_xlabel('reference value: ' + element_name)
                 ax1.set_ylabel(file_key + " value: " + element_name)
-                
+
                 #connect the click event to the function
                 fig.canvas.mpl_connect('button_press_event', display_point_info)
 
@@ -522,7 +527,7 @@ def main():
                 ax.set_xlabel('$\Delta$ ' + element_name)
                 plt.show()
 
-    # 
+    #
     # for bd in bad_scan_list:
     #     print("===========================")
     #     print("===========================")

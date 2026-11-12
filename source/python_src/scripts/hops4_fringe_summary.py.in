@@ -1,7 +1,7 @@
 #!@PY_EXE@
 #
 # demo for HOPS4 fringe data retrieval using python interface
-# which shows how to access each of the fringe files in a directory, pull out the 
+# which shows how to access each of the fringe files in a directory, pull out the
 # fringe result data and format the results as a table with pandas
 #
 
@@ -36,7 +36,7 @@ def recursive_find_fringe_files(base_directory, include_autos=False, exclude_lis
 
 
 def extract_data(file_data):
-    trimmed_fparam = dict() 
+    trimmed_fparam = dict()
     if file_data != None:
         n_obj = file_data.get_nobjects()
         obj_info = file_data.get_object_id_list()
@@ -103,12 +103,12 @@ def get_summary(param_obj):
     td["sbdelay"] = param_obj["fringe"]["sbdelay"]
     td["mbdelay"] = param_obj["fringe"]["mbdelay"]
     td["mbd_error"] = param_obj["fringe"]["mbd_error"]
-    td["delay_rate"] = param_obj["fringe"]["drate"]
+    td["delay_rate"] = param_obj["fringe"]["drate"] * 1.0e6 #us/s -> ps/s (alist convention)
 
     td["total_phas"] = param_obj["fringe"]["tot_phase"]
     td["total_rate"] = param_obj["fringe"]["total_drate"]
     td["total_mbdelay"] = param_obj["fringe"]["total_mbdelay"]
-    td["total_sbresid"] = param_obj["fringe"]["total_sbdelay"]
+    td["total_sbresid"] = param_obj["fringe"]["total_sbdelay"] - param_obj["fringe"]["total_mbdelay"]
     td["ambiguity"] = param_obj["fringe"]["ambiguity"]
     td["pcals"] = "dummy" #param_obj["fringe"]["pcals"]
     #td["root_id"] = param_obj["fringe"]["root_id"]
@@ -145,7 +145,7 @@ def get_summary(param_obj):
     td["phase"] = param_obj["fringe"]["resid_phase"]
     td["sbdelay"] = param_obj["fringe"]["sbdelay"]
     td["mbdelay"] = param_obj["fringe"]["mbdelay"]
-    td["delay_rate"] = param_obj["fringe"]["drate"]
+    td["delay_rate"] = param_obj["fringe"]["drate"] * 1.0e6 #us/s -> ps/s (alist convention)
 
     return td
 
@@ -163,12 +163,12 @@ def main():
     dirname = args.directory
     output = args.output_filename
     inc_auto = args.include
-    
+
     ffiles = recursive_find_fringe_files(dirname, include_autos=inc_auto) #by default excludes autocorrs
 
     fparams = list()
     for ffile in ffiles:
-        #figure out the corresponding scan directory 
+        #figure out the corresponding scan directory
         scan_dir, basename = os.path.split( os.path.abspath(ffile) );
         scan_store = pyMHO_Containers.MHO_PyScanStoreInterface()
         scan_store.set_directory(scan_dir)
@@ -185,7 +185,7 @@ def main():
         return
 
     df = pd.DataFrame(fparams)
-    
+
     #sort by time_tag
     df.sort_values(by=['time_tag', 'baseline'], inplace=True)
 
