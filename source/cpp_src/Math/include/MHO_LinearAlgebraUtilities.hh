@@ -1,13 +1,16 @@
 #ifndef MHO_LinearAlgebraUtilities_HH__
 #define MHO_LinearAlgebraUtilities_HH__
 
+#include <algorithm>
 #include <cmath>
 #include <complex>
 #include <cstddef>
 #include <functional>
+#include <iostream>
 #include <limits>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "MHO_Message.hh"
@@ -38,12 +41,13 @@ enum class MHO_linalg_error
 };
 
 //make these globals thread local
-thread_local MHO_linalg_error last_error = MHO_linalg_error::Success;
-thread_local std::string last_error_msg;
+//use line to satify ODR
+inline thread_local MHO_linalg_error last_error = MHO_linalg_error::Success;
+inline thread_local std::string last_error_msg;
 
 //provide and optional callback method (defaults to null)
 using MHO_linalg_error_handler = std::function< void(MHO_linalg_error, const std::string&) >;
-thread_local MHO_linalg_error_handler error_handler = nullptr;
+inline thread_local MHO_linalg_error_handler error_handler = nullptr;
 
 inline void report_error(MHO_linalg_error code, const std::string& msg)
 {
@@ -93,9 +97,12 @@ template< typename XValueType = double > class MHO_linalg_vector
             zero();
         };
 
-        MHO_linalg_vector(MHO_linalg_vector&& other) noexcept: fSize(other.fSize), fData(std::move(other.fData)) {}
+        MHO_linalg_vector(MHO_linalg_vector&& other) noexcept: fSize(other.fSize), fData(std::move(other.fData))
+        {
+            other.fSize = 0;
+        }
 
-        MHO_linalg_vector(const MHO_linalg_vector& copy) noexcept: fSize(copy.fSize), fData(copy.fData) {}
+        MHO_linalg_vector(const MHO_linalg_vector& copy): fSize(copy.fSize), fData(copy.fData) {}
 
         //no virtual destructor, since we do not plan on inheritance
         //virtual ~MHO_linalg_vector() {};
@@ -154,10 +161,11 @@ template< typename XValueType = double > class MHO_linalg_vector
         }
 
         // assignment
-        inline MHO_linalg_vector& operator=(const MHO_linalg_vector& other) noexcept
+        inline MHO_linalg_vector& operator=(const MHO_linalg_vector& other)
         {
             if(this != &other)
             {
+                this->fSize = other.fSize;
                 this->fData = other.fData;
             }
             return *this;
@@ -170,6 +178,7 @@ template< typename XValueType = double > class MHO_linalg_vector
             {
                 fSize = other.fSize;
                 fData = std::move(other.fData);
+                other.fSize = 0;
             }
             return *this;
         }
@@ -208,14 +217,14 @@ template< typename XValueType = double > class MHO_linalg_vector
             return *this;
         }
 
-        inline MHO_linalg_vector operator+(const MHO_linalg_vector& other)
+        inline MHO_linalg_vector operator+(const MHO_linalg_vector& other) const
         {
             MHO_linalg_vector tmp = *this;
             tmp += other;
             return tmp;
         }
 
-        inline MHO_linalg_vector operator-(const MHO_linalg_vector& other)
+        inline MHO_linalg_vector operator-(const MHO_linalg_vector& other) const
         {
             MHO_linalg_vector tmp = *this;
             tmp -= other;
@@ -274,10 +283,10 @@ template< typename XValueType = double > class MHO_linalg_vector
             }
         }
 
-        inline MHO_linalg_vector cross_product(const MHO_linalg_vector& b)
+        inline MHO_linalg_vector cross_product(const MHO_linalg_vector& b) const
         {
             MHO_linalg_vector c(3);
-            if(b.size() == 3)
+            if(fSize == 3 && b.size() == 3)
             {
                 c(0) = fData[1] * b(2) - fData[2] * b(1);
                 c(1) = fData[2] * b(0) - fData[0] * b(2);
@@ -294,7 +303,7 @@ template< typename XValueType = double > class MHO_linalg_vector
     private:
         unsigned int fSize;
         std::vector< XValueType > fData;
-        XValueType fDummy;
+        XValueType fDummy{};
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -316,7 +325,7 @@ template< typename XValueType = double > class MHO_linalg_matrix
         {}
 
         //move constructor
-        MHO_linalg_matrix(MHO_linalg_matrix&& other)
+        MHO_linalg_matrix(MHO_linalg_matrix&& other) noexcept
             : fNRows(other.fNRows), fNCols(other.fNCols), fTotalSize(other.fTotalSize), fData(std::move(other.fData))
         {
             //reset the moved-from object
@@ -476,14 +485,14 @@ template< typename XValueType = double > class MHO_linalg_matrix
             return *this;
         }
 
-        inline MHO_linalg_matrix operator+(const MHO_linalg_matrix& other)
+        inline MHO_linalg_matrix operator+(const MHO_linalg_matrix& other) const
         {
             MHO_linalg_matrix tmp = *this;
             tmp += other;
             return tmp;
         }
 
-        inline MHO_linalg_matrix operator-(const MHO_linalg_matrix& other)
+        inline MHO_linalg_matrix operator-(const MHO_linalg_matrix& other) const
         {
             MHO_linalg_matrix tmp = *this;
             tmp -= other;
@@ -500,7 +509,7 @@ template< typename XValueType = double > class MHO_linalg_matrix
         }
 
         //Frobenius norm of matrix
-        XValueType frobenius_norm()
+        XValueType frobenius_norm() const
         {
             XValueType sum = 0;
             for(unsigned int i = 0; i < fTotalSize; ++i)
@@ -515,7 +524,7 @@ template< typename XValueType = double > class MHO_linalg_matrix
         unsigned int fNCols;
         unsigned int fTotalSize;
         std::vector< XValueType > fData;
-        XValueType fDummy;
+        XValueType fDummy{};
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -595,7 +604,7 @@ void MHO_linalg_vector_outer_product(const MHO_linalg_vector< XValueType >& a, c
                                      MHO_linalg_matrix< XValueType >& p)
 {
     //resize if necessary
-    if((a.size() == p.n_rows()) && (b.size() == p.n_cols()))
+    if((a.size() != p.n_rows()) || (b.size() != p.n_cols()))
     {
         p.resize(a.size(), b.size());
     }
@@ -803,6 +812,16 @@ void MHO_linalg_matrix_svd(const MHO_linalg_matrix< XValueType >& A, MHO_linalg_
         ss << "matrix A is " << n << " by " << m << "."
            << "\n";
         report_error(MHO_linalg_error::MismatchedDimension, ss.str());
+        return; //bail out, we can't handle fat matrices
+    }
+
+    if(m == 0)
+    {
+        //nothing to do
+        U.resize(n, 0);
+        V.resize(0, 0);
+        S.resize(0);
+        return;
     }
 
     if(U.n_rows() != n || U.n_cols() != m)
@@ -847,22 +866,13 @@ void MHO_linalg_matrix_svd(const MHO_linalg_matrix< XValueType >& A, MHO_linalg_
     U = A;
     // set V to the identity
     V.set_as_identity();
-    // put some limits on the number of iterations, this is completely arbitrary
+    //safety limit on number of iterations
     int n_iter = 0;
-    int n_max_iter = 10 * m;
-    // scratch space
+    int n_max_iter = std::max(30, 10 * static_cast< int >(m));
+    //scratch space
     XValueType a, b, c, g1, g2, cs, sn, t, psi, sign;
-    // make a very rough empirical estimate of the appropriate tolerance
-    XValueType tol = 0;
-    for(unsigned int i = 0; i < n; i++)
-    {
-        for(unsigned int j = 0; j < m; j++)
-        {
-            g1 = U(i, j);
-            tol += g1 * g1;
-        }
-    }
-    tol = tol * n * m * std::numeric_limits< XValueType >::epsilon() * std::numeric_limits< XValueType >::epsilon();
+    //convergence tolerance
+    const XValueType eps = std::numeric_limits< XValueType >::epsilon();
 
     // convergence count
     int count = 0;
@@ -888,7 +898,8 @@ void MHO_linalg_matrix_svd(const MHO_linalg_matrix< XValueType >& A, MHO_linalg_
                     b += g2 * g2;
                     c += g1 * g2;
                 }
-                if((c * c) / (a * b) > tol)
+                //skip pairs involving a (numerically) zero column, these are already orthogonal
+                if(a > 0 && b > 0 && std::fabs(c) > eps * std::sqrt(a) * std::sqrt(b))
                 {
                     // compute the sine/cosine of the Given's rotation
                     psi = (b - a) / (2.0 * c);
@@ -938,8 +949,6 @@ void MHO_linalg_matrix_svd(const MHO_linalg_matrix< XValueType >& A, MHO_linalg_
     while(count > 0);
 
     // now we compute the singular values, they are the norms of the columns of U
-    // we also compute the norm of all the singular values
-    XValueType norm_s = 0.0;
     for(unsigned int i = 0; i < m; i++)
     {
         a = 0;
@@ -948,13 +957,38 @@ void MHO_linalg_matrix_svd(const MHO_linalg_matrix< XValueType >& A, MHO_linalg_
             g1 = U(j, i);
             a += g1 * g1;
         }
-        norm_s += a;
-        a = std::sqrt(a);
-        S(i) = a;
+        S(i) = std::sqrt(a);
     }
-    norm_s = std::sqrt(norm_s);
-    tol = std::numeric_limits< XValueType >::epsilon() * norm_s;
-    // eliminate all those singular values which are below the tolerance
+
+    //sort the singular values into descending order (by permuting the columns of U and V)
+    //S(0) will be largest
+    for(unsigned int i = 0; i + 1 < m; i++)
+    {
+        unsigned int imax = i;
+        for(unsigned int j = i + 1; j < m; j++)
+        {
+            if(S(j) > S(imax))
+            {
+                imax = j;
+            }
+        }
+        if(imax != i)
+        {
+            std::swap(S(i), S(imax));
+            for(unsigned int k = 0; k < n; k++)
+            {
+                std::swap(U(k, i), U(k, imax));
+            }
+            for(unsigned int k = 0; k < m; k++)
+            {
+                std::swap(V(k, i), V(k, imax));
+            }
+        }
+    }
+
+    //eliminate singular values which are under the threshold
+    //relative LAPACK-style threshold: max(n,m) * eps * s_max
+    XValueType tol = static_cast< XValueType >(std::max(n, m)) * eps * S(0);
     for(unsigned int i = 0; i < m; i++)
     {
         if(S(i) < tol)
@@ -988,6 +1022,7 @@ void MHO_linalg_matrix_transpose(const MHO_linalg_matrix< XValueType >& in, MHO_
     if((in.n_rows() != out.n_cols()) || (in.n_cols() != out.n_rows()))
     {
         report_error(MHO_linalg_error::MismatchedDimension, "MHO_linalg_matrix_transpose: error, dimension mismatch.");
+        return;
     }
 
     unsigned int nrows = in.n_rows();
@@ -1011,41 +1046,51 @@ void MHO_linalg_matrix_svd_solve(const MHO_linalg_matrix< XValueType >& U, const
 {
     //the solution is given by:
     //x = [V*diag(S)^{-1}*U^{T}]b
-    //workspace
-    MHO_linalg_vector< XValueType > work(x.size());
+    //workspace, U^T b has length U.n_cols() == S.size()
+    if(S.size() != U.n_cols() || V.n_cols() != S.size())
+    {
+        std::stringstream ss;
+        ss << "MHO_linalg_matrix_svd_solve: error, U (" << U.n_rows() << "x" << U.n_cols() << "), S (" << S.size()
+           << ") and V (" << V.n_rows() << "x" << V.n_cols() << ") have inconsistent sizes.";
+        report_error(MHO_linalg_error::MismatchedDimension, ss.str());
+        return;
+    }
+    x.resize(V.n_rows());
+    MHO_linalg_vector< XValueType > work(S.size());
     //first we apply U^T to b
-    x.zero();
     work.zero();
     MHO_linalg_matrix_transpose_vector_product(U, b, work);
-    x = work;
 
-    //now we apply the inverse of diag(S) to x
+    //now we apply the inverse of diag(S) to work
     //with the exception that if a singular value is zero, then we apply zero
     //we assume anything less than EPSILON*norm(S) to be essentially zero (singular values should all be positive)
-    double s, elem;
-    double norm_s = S.norm();
+    XValueType s, elem;
+    XValueType norm_s = S.norm();
     for(unsigned int i = 0; i < S.size(); i++)
     {
         s = S(i);
         if(s > std::numeric_limits< XValueType >::epsilon() * norm_s)
         {
-            //multiply 1/s against the i'th element of x
-            elem = (1.0 / s) * x(i); //MHO_linalg_vector_get(x,i);
-            x(i) = elem;
+            //multiply 1/s against the i'th element
+            elem = (1.0 / s) * work(i);
+            work(i) = elem;
         }
         else
         {
-            x(i) = 0; //truncate small s
+            work(i) = 0; //truncate small s
         }
     }
 
-    //finally we apply the matrix V to the vector x
-    MHO_linalg_matrix_vector_product(V, x, work);
-    x = work;
+    //finally we apply the matrix V to the result
+    MHO_linalg_matrix_vector_product(V, work, x);
 }
 
 template< typename XValueType = double > void MHO_linalg_matrix_print(const MHO_linalg_matrix< XValueType >& m)
 {
+    if(m.n_cols() == 0)
+    {
+        return;
+    }
     for(unsigned int i = 0; i < m.n_rows(); i++) // rows
     {
         for(unsigned int j = 0; j < (m.n_cols() - 1); j++) // col
@@ -1059,6 +1104,11 @@ template< typename XValueType = double > void MHO_linalg_matrix_print(const MHO_
 
 template< typename XValueType = double > void MHO_linalg_vector_print(const MHO_linalg_vector< XValueType >& m)
 {
+    if(m.size() == 0)
+    {
+        std::cout << std::endl;
+        return;
+    }
     for(unsigned int j = 0; j < m.size() - 1; j++)
     {
         std::cout << m(j) << ", ";
