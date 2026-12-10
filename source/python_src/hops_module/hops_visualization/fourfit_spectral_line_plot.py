@@ -199,6 +199,13 @@ def make_fourfit_spectral_line_plot(plot_dict, show_on_screen, filename):
 
     apply_page_size()
 
+    # pick the backend depending on display on/off (Agg/TkAgg),
+    # do not use GTK4 (its object model conflicts with pybind11)
+    if show_on_screen:
+        plt.switch_backend("TkAgg")
+    else:
+        plt.switch_backend("Agg")
+
     # Build the figure.  We'll construct this figure using many subplots, with different grid specifications.
     fig = pylab.figure(1)
 
