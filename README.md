@@ -1,4 +1,5 @@
-[![test-ubuntu](https://github.com/MITHaystack/HOPS/actions/workflows/cmake-ubuntu-22.yml/badge.svg)](https://github.com/MITHaystack/HOPS/actions/workflows/cmake-ubuntu-22.yml)
+[![test-ubuntu-22](https://github.com/MITHaystack/HOPS/actions/workflows/cmake-ubuntu-22.yml/badge.svg)](https://github.com/MITHaystack/HOPS/actions/workflows/cmake-ubuntu-22.yml)
+[![test-ubuntu-24](https://github.com/MITHaystack/HOPS/actions/workflows/cmake-ubuntu-24.yml/badge.svg)](https://github.com/MITHaystack/HOPS/actions/workflows/cmake-ubuntu-24.yml)
 [![test-ubuntu-latest](https://github.com/MITHaystack/HOPS/actions/workflows/cmake-ubuntu-latest.yml/badge.svg)](https://github.com/MITHaystack/HOPS/actions/workflows/cmake-ubuntu-latest.yml)
 [![deploy-docs](https://github.com/MITHaystack/HOPS/actions/workflows/deploy-docs.yml/badge.svg)](https://github.com/MITHaystack/HOPS/actions/workflows/deploy-docs.yml)
 ![HOPS4 Coverage](doc/coverage_hops4.svg)
