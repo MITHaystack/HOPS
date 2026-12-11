@@ -1,4 +1,4 @@
-name: CMake on ubuntu-latest
+name: CMake on ubuntu-24.04
 
 on:
   push:
