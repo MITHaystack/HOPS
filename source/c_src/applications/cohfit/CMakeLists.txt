@@ -17,7 +17,9 @@ find_file(GSL_MULTIFIT_NLINEAR_H gsl_multifit_nlinear.h HINTS /usr/include/gsl)
 find_file(GSL_MULTIFIT_NLIN_H gsl_multifit_nlin.h HINTS /usr/include/gsl)
 # could test for gsl_bspline_eval (through GSL 2.7) or gsl_bspline_calc (starting 2.8)
 
-if(NOT GSL_FOUND)
+if(NOT PGPLOT_FOUND)
+    message(WARNING "PGPLOT library was not found, will not build and install cohfit.")
+elseif(NOT GSL_FOUND)
     message(STATUS "GSL not found, disabling cohfit")
 elseif(GSL_VERSION VERSION_LESS "2.0")
     message(STATUS "GSL ${GSL_VERSION} is older than 2.0 (no compatible bspline module), disabling cohfit")
@@ -84,21 +86,18 @@ else()
     list(APPEND EXTERNAL_LIBLIST ${GSL_LIBRARIES})
 
     #pgplot libraries (cpgplot for C bindings, plus pgplot and its deps)
-    if(PGPLOT_FOUND)
-        find_package(PNG)
-        if(PNG_FOUND)
-            list(APPEND PGPLOT_LIBRARIES ${PNG_LIBRARIES})
-        endif()
-        include_directories(${PGPLOT_INCLUDE_DIR})
-        list(APPEND EXTERNAL_LIBLIST
-            ${PGPLOT_LIBRARIES}
-            ${X11_LIBRARIES}
-            ${GFORTRAN_LIBRARIES}
-            ${PGPLOT_LIBRARIES}
-        )
-    else()
-        message(WARNING "PGPLOT not found; cohfit may build but plotting will be unavailable.")
+    #PGPLOT_FOUND is required for cohfit
+    find_package(PNG)
+    if(PNG_FOUND)
+        list(APPEND PGPLOT_LIBRARIES ${PNG_LIBRARIES})
     endif()
+    include_directories(${PGPLOT_INCLUDE_DIR})
+    list(APPEND EXTERNAL_LIBLIST
+        ${PGPLOT_LIBRARIES}
+        ${X11_LIBRARIES}
+        ${GFORTRAN_LIBRARIES}
+        ${PGPLOT_LIBRARIES}
+    )
 
     #add cflag specifying gnuplot executable path
     if(Gnuplot_FOUND)
