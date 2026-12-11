@@ -150,14 +150,15 @@ additional dependencies:
 **NOTE:** The HOPS3 libraries `dfio` and `mk4util` (mark4 data access), as well as `vex`, and `msg`, have no external
 dependencies and will be built/installed regardless of whether the other HOPS3 dependencies are present.
 
-On Ubuntu 22.04 or Debian based systems these dependencies can be installed with:
+On Ubuntu 22.04/24.04 or Debian based systems these dependencies can be installed with:
 
 ```
 sudo apt-get install python3-dev python3-pip pgplot5 libgfortran5 libfftw3-dev \
   libx11-dev libxpm-dev gnuplot binutils ghostscript ghostscript-x \
   libgsl-dev gsl-bin imagemagick
 ```
-while on RHEL/Fedora based systems these can be installed using:
+For Ubuntu 26.04 the PGPLOT packaging has changed, so you will also need to install `pgplot5-dev` as well.
+On RHEL/Fedora based systems these dependencies can be installed using:
 ```
 sudo dnf install python3-devel python3-pip gcc-gfortran fftw-devel libX11-devel \
   libXpm-devel gnuplot binutils ghostscript gsl-devel ImageMagick
