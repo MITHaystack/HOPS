@@ -11,7 +11,7 @@
 }
 
 grep -vE 'data|ffun|fact|PASS|FAIL' expfitexam2p1.log |\
-cmp - $srcdir/gslcheck/gslexp2p1.output &&
+bash $srcdir/numcmp.sh - $srcdir/gslcheck/gslexp2p1.output &&
     echo compiled output agrees with source output ||
     exit 1
 

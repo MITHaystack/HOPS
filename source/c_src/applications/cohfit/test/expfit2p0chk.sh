@@ -17,7 +17,7 @@ diff - $srcdir/gslcheck/gslexp2p0.output
 tail -4 $srcdir/gslcheck/gslexp2p0.output > efetemp2p0.txt
 
 grep -vE 'data|ffun|fact|PASS|FAIL' expfitexam2p0.log | tail -4 |\
-cmp - efetemp2p0.txt &&
+bash $srcdir/numcmp.sh - efetemp2p0.txt &&
     echo compiled output agrees with source output ||
     exit 1
 

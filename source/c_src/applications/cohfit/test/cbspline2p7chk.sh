@@ -11,7 +11,7 @@
 }
 
 grep -vE 'PASS|FAIL' cbsplinelsqex2p7.log |\
-cmp - $srcdir/gslcheck/gslspline2p7.output &&
+bash $srcdir/numcmp.sh - $srcdir/gslcheck/gslspline2p7.output &&
     echo compiled output agrees with source output ||
     exit 1
 

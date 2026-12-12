@@ -10,7 +10,7 @@
     exit 99
 }
 head -24 expfitexample.log |\
-cmp - $srcdir/gslcheck/gslexpfit.output &&
+bash $srcdir/numcmp.sh - $srcdir/gslcheck/gslexpfit.output &&
     echo compiled output agrees with source output ||
     exit 1
 

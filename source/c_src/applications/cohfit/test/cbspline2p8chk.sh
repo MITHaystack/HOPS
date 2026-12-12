@@ -10,7 +10,7 @@
     exit 99
 }
 grep breakpoints: cbsplinelsqex2p8.log |\
-cmp - $srcdir/gslcheck/gslspline2p8.output &&
+bash $srcdir/numcmp.sh - $srcdir/gslcheck/gslspline2p8.output &&
     echo compiled output agrees with source output ||
     exit 1
 

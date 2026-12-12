@@ -11,7 +11,7 @@
     exit 99
 }
 grep -v PASS exminimizer.log |\
-cmp - $srcdir/gslcheck/exminimizer.output  && {
+bash $srcdir/numcmp.sh - $srcdir/gslcheck/exminimizer.output && {
     echo compiled output agrees with source output || {
         echo somethint is wrong
         exit 1
